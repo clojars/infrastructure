@@ -111,16 +111,6 @@ server {
     }
   }
 
-  location ~ ^/login(?:/mfa)?/?$ {
-    # rate-limit login requests, but allow up to 5 requests before
-    # rate-limiting kicks in. Those 5 requests will be limited to 1/s
-    # by essentially sleeping each request to match the rate-limit rate.
-    limit_req zone=rate_limit_login burst=5;
-
-    proxy_set_header Host $host;
-    proxy_pass http://clojars-web;
-  }
-
   # prevent excessive password reset requests as a spam vector
   location /forgot-password {
     # rate-limit forgot-password requests, but allow up to 5 requests
@@ -131,6 +121,27 @@ server {
     proxy_pass http://clojars-web;
   }
 
+  location ~ ^/login(?:/mfa)?/?$ {
+    # rate-limit login requests, but allow up to 5 requests before
+    # rate-limiting kicks in. Those 5 requests will be limited to 1/s
+    # by essentially sleeping each request to match the rate-limit rate.
+    limit_req zone=rate_limit_login burst=5;
+
+    proxy_set_header Host $host;
+    proxy_pass http://clojars-web;
+  }
+
+  location /mfa {
+    # rate-limit mfa requests to prevent brute-forcing mfa disablement, but
+    # allow up to 5 requests before rate-limiting kicks in. Those 5 requests
+    # will be limited to 1/s by essentially sleeping each request to match the
+    # rate-limit rate.
+    limit_req zone=rate_limit_mfa burst=5;
+
+    proxy_set_header Host $host;
+    proxy_pass http://clojars-web;
+  }
+  
   location @clojars_webapp {
     proxy_set_header Host $host;
     proxy_pass http://clojars-web;
