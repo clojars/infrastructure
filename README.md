@@ -18,6 +18,19 @@ terraform, build an AMI, or deploy. You will also need to set
 `CLOJARS_SSH_KEY_FILE` to the path to the private key used by the
 server if you want to deploy or ssh in to the server.
 
+## Server access (SSM)
+
+The server only accepts HTTP from the load balancer; there is no public
+SSH port. SSH is tunnelled through [AWS Systems Manager Session
+Manager](https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager.html),
+so you also need the [Session Manager plugin for the AWS
+CLI](https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager-working-with-install-plugin.html)
+(`brew install --cask session-manager-plugin` on macOS).
+
+- `scripts/ssh-instance.sh` opens a shell on a running instance.
+- `scripts/ssm-ssh.sh <instance-id> [command...]` runs `ssh` to an
+  instance through SSM, using `CLOJARS_SSH_KEY_FILE` if it is set.
+
 ### clojars-env script
 
 One way to have all those vars set is to create a wrapper script that
@@ -167,10 +180,10 @@ deployment bucket.
 
 To deploy a release to a running server, run:
 
-`scripts/deploy.sh <server-ip> <version-tag>`
+`scripts/deploy.sh <version-tag>`
 
 This will first call `scripts/upload-release.sh`, then ssh to the
-server and run the [deploy-clojars
+server (through SSM, prompting if more than one instance is running) and run the [deploy-clojars
 script](./aws-ansible/roles/clojars/files/bing-scripts/deploy-clojars). This
 script will pull down the version specified by `current-release.txt`
 and deploy it. This script is the same script that runs when the

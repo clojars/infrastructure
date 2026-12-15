@@ -13,9 +13,9 @@ fi
 
 dir="$( cd "$( dirname "${BASH_SOURCE[0]}" )" >/dev/null 2>&1 && pwd )"
 
-host=$("$dir/select-instance.sh")
+instance_id=$("$dir/select-instance.sh")
 [ $? -eq 0 ] || exit 1
 
 "$dir/upload-release.sh" $version
 
-ssh "ec2-user@${host}" sudo -u clojars /home/clojars/bin/deploy-clojars
+"$dir/ssm-ssh.sh" "$instance_id" sudo -u clojars /home/clojars/bin/deploy-clojars

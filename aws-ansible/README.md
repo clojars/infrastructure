@@ -20,12 +20,14 @@ list-instances.sh
 To deploy to an already-ansibled instance, use the `deploy.sh` script:
 
 ```sh
-deploy.sh <instance-public-ip> <clojars-version>
+deploy.sh <clojars-version>
 ```
 
-This will checkout, build, and deploy the given clojars version on the
-given instance. 
+This will checkout, build, and deploy the given clojars version on a
+running instance.
 
-Note: this needs to be able to provide the correct ssh cert for that
-instance, so `~/.ssh/config` needs to be appropriately configured.
+Note: this connects with SSH tunnelled through SSM Session Manager, so it
+needs the Session Manager plugin and the server's ssh key (set
+`CLOJARS_SSH_KEY_FILE` or configure `~/.ssh/config`). See the root
+`README.md`.
 

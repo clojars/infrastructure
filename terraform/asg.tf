@@ -3,22 +3,17 @@ locals {
   cpu_usage_alarm_threshold  = 90
 }
 
+# The only open firewall port is port 80. SSH is over SSM.
 resource "aws_security_group" "server_production" {
   name        = "server_production"
   description = "Allow access to production server"
 
   ingress {
-    from_port   = 22
-    to_port     = 22
-    protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"] # TODO: make more restrictive
-  }
-
-  ingress {
-    from_port   = 80
-    to_port     = 80
-    protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
+    description     = "HTTP from the load balancer"
+    from_port       = 80
+    to_port         = 80
+    protocol        = "tcp"
+    security_groups = [aws_security_group.lb_production.id]
   }
 
   egress {
