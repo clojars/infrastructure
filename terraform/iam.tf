@@ -188,6 +188,13 @@ resource "aws_iam_role_policy_attachment" "prod_server_role_cw_agent_access" {
   policy_arn = aws_iam_policy.cw_agent.arn
 }
 
+# Lets the SSM agent (preinstalled on Amazon Linux 2023) register the instance
+# so maintainers can connect with Session Manager instead of public SSH.
+resource "aws_iam_role_policy_attachment" "prod_server_role_ssm_managed_instance" {
+  role       = aws_iam_role.prod_server_role.name
+  policy_arn = "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
+}
+
 # Group for Clojars maintainers (humans). Members are managed outside Terraform.
 
 data "aws_caller_identity" "current" {}
@@ -242,6 +249,34 @@ resource "aws_iam_policy" "clojars_devs" {
         Sid      = "SsmDescribe"
         Effect   = "Allow"
         Action   = "ssm:DescribeParameters"
+        Resource = "*"
+      },
+      {
+        Sid    = "SsmSshSessions"
+        Effect = "Allow"
+        Action = "ssm:StartSession"
+        Resource = [
+          "arn:aws:ec2:*:${data.aws_caller_identity.current.account_id}:instance/*",
+          "arn:aws:ssm:*::document/AWS-StartSSHSession",
+        ]
+      },
+      {
+        Sid    = "SsmManageOwnSessions"
+        Effect = "Allow"
+        Action = [
+          "ssm:ResumeSession",
+          "ssm:TerminateSession",
+        ]
+        Resource = "arn:aws:ssm:*:${data.aws_caller_identity.current.account_id}:session/$${aws:username}-*"
+      },
+      {
+        Sid    = "SsmDescribeSessions"
+        Effect = "Allow"
+        Action = [
+          "ssm:DescribeInstanceInformation",
+          "ssm:DescribeSessions",
+          "ssm:GetConnectionStatus",
+        ]
         Resource = "*"
       },
       {
