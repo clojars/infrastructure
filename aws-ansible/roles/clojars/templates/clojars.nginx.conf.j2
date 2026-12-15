@@ -12,6 +12,11 @@ limit_req_status 429;
 # return a 429 (inherited from the above limit_req_status directive).
 limit_req_zone $binary_remote_addr zone=rate_limit_forgot_pw:10m rate=5r/m;
 
+# Set up rate limiting for MFA. This will allow a request every
+# second for a single IP address for routes using limit_req. Any
+# requests beyond that limit will return a 429.
+limit_req_zone $binary_remote_addr zone=rate_limit_mfa:10m rate=5r/m;
+
 upstream clojars-web {
   server localhost:8001 max_fails=3;
 }
