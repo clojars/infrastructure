@@ -341,6 +341,16 @@ resource "aws_iam_policy" "clojars_devs" {
         Resource = "*"
       },
       {
+        Sid    = "CloudTrailRead"
+        Effect = "Allow"
+        Action = [
+          "cloudtrail:DescribeTrails",
+          "cloudtrail:GetTrailStatus",
+          "cloudtrail:LookupEvents",
+        ]
+        Resource = "*"
+      },
+      {
         Sid    = "Billing"
         Effect = "Allow"
         Action = [
