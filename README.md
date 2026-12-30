@@ -45,6 +45,7 @@ export AWS_REGION=us-east-2
 export CLOJARS_SSH_KEY_FILE=~/.ssh/clojars-server.pem
 export DNSIMPLE_TOKEN=dnsimple-api-v2-token
 export DNSIMPLE_ACCOUNT=12345
+export TF_VAR_fastly_customer_id=fastly-customer-id
 
 exec $@
 ```
@@ -67,12 +68,15 @@ export AWS_REGION=us-east-2
 export CLOJARS_SSH_KEY_FILE=~/.ssh/clojars-server.pem
 export DNSIMPLE_TOKEN=dnsimple-api-v2-token
 export DNSIMPLE_ACCOUNT=12345
+export TF_VAR_fastly_customer_id=fastly-customer-id
 PATH_add bin
 ```
 
 `DNSIMPLE_TOKEN` is a v2 API token generated from
 <https://dnsimple.com/user> → "Access tokens". `DNSIMPLE_ACCOUNT` is the
 numeric account ID (visible in the DNSimple URL when signed in).
+
+`TF_VAR_fastly_customer_id` is the Clojars Fastly customer ID. This is set in the IAM role Fastly assumes.
 
 Install direnv and run `direnv allow` in the repo directory. Now, 
 everytime you cd into the repo directory, the environment variables 

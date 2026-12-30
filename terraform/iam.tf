@@ -78,6 +78,67 @@ resource "aws_iam_user_policy_attachment" "fastly_logging_policy_attach" {
   policy_arn = aws_iam_policy.fastly_logs_policy.arn
 }
 
+# Role Fastly assumes to write access logs
+# TODO: remove the fastly-logs user and policy once the logging endpoint uses this role
+
+variable "fastly_customer_id" {
+  description = "Clojars' Fastly customer ID, used by Fastly when assuming the role"
+  type        = string
+
+  validation {
+    condition     = can(regex("^[A-Za-z0-9-]+$", var.fastly_customer_id))
+    error_message = "fastly_customer_id must be non-empty and contain only letters, digits and hyphens."
+  }
+}
+
+resource "aws_iam_role" "fastly_logs" {
+  name        = "fastly-logs"
+  description = "Assumed by Fastly to write access logs"
+
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Sid    = "S3LoggingTrustPolicy"
+        Effect = "Allow"
+        Action = "sts:AssumeRole"
+        Principal = {
+          AWS = "arn:aws:iam::717331877981:root" # Fastly's AWS account
+        }
+        Condition = {
+          StringEquals = {
+            "sts:ExternalId" = var.fastly_customer_id
+          }
+        }
+      },
+    ]
+  })
+}
+
+resource "aws_iam_role_policy" "fastly_logs" {
+  name = "write-access-logs"
+  role = aws_iam_role.fastly_logs.id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect = "Allow"
+        Action = [
+          "s3:PutObject",
+          "s3:AbortMultipartUpload",
+        ]
+        Resource = "${aws_s3_bucket.fastly_logs_bucket.arn}/*"
+      },
+    ]
+  })
+}
+
+output "fastly_logs_role_arn" {
+  description = "Role ARN to set on the Fastly S3 logging endpoint"
+  value       = aws_iam_role.fastly_logs.arn
+}
+
 resource "aws_iam_policy" "s3_read_write" {
   name = "S3ReadWrite"
 
