@@ -126,10 +126,12 @@ server {
     proxy_pass http://clojars-web;
   }
 
-  location ~ ^/login(?:/mfa)?/?$ {
-    # rate-limit login requests, but allow up to 5 requests before
-    # rate-limiting kicks in. Those 5 requests will be limited to 1/s
-    # by essentially sleeping each request to match the rate-limit rate.
+  location ~ ^/login(?:/mfa|/verify-email)?/?$ {
+    # rate-limit login, mfa, and verify-email requests, but allow up to 5
+    # requests before rate-limiting kicks in. Those 5 requests will be
+    # limited to 1/s by essentially sleeping each request to match the
+    # rate-limit rate. /login/verify-email/resend is excluded since the
+    # app rate-limits it directly.
     limit_req zone=rate_limit_login burst=5;
 
     proxy_set_header Host $host;
